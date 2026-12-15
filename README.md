@@ -12,7 +12,12 @@ A tiny, native macOS menu-bar app for MacBook Pro XDR displays. One file of Swif
 Apple Silicon MacBook Pro 14"/16" (XDR display), macOS 14+, Swift toolchain (Xcode Command Line Tools).
 Built-in display only for now.
 
-## Build
+## Download
+Grab **LiteDisplay-0.1-arm64.zip** from the [latest release](../../releases/latest), unzip, and move LiteDisplay.app to Applications.
+It is not notarized (no paid Apple developer account), so macOS will refuse the first launch: **right-click the app → Open → Open**,
+or run `xattr -cr /Applications/LiteDisplay.app` once. Then allow Accessibility (menu → "Enable brightness keys…") for the brightness keys.
+
+## Build from source
 ```sh
 ./build.sh install     # builds .build/LiteDisplay.app and copies it to ~/Applications
 ```
