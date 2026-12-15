@@ -230,7 +230,7 @@ private final class Engine {
 
 private final class HUD {
     private let panel: NSPanel
-    private let fill = NSView(), label = NSTextField(labelWithString: "")
+    private let fill = NSView(), track = NSView(), label = NSTextField(labelWithString: "")
     private var hideWork: DispatchWorkItem?
     private let barW: CGFloat = 164
     init() {
@@ -239,22 +239,41 @@ private final class HUD {
         panel.level = .statusBar; panel.isOpaque = false; panel.backgroundColor = .clear
         panel.ignoresMouseEvents = true; panel.hasShadow = true; panel.sharingType = .none
         panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
-        let fx = NSVisualEffectView(frame: panel.contentRect(forFrameRect: panel.frame))
-        fx.material = .hudWindow; fx.state = .active; fx.wantsLayer = true
-        fx.layer?.cornerRadius = 16; fx.layer?.masksToBounds = true
+        let bounds = panel.contentRect(forFrameRect: panel.frame)
+        let content = NSView(frame: bounds)
         let icon = NSImageView(frame: NSRect(x: 16, y: 20, width: 24, height: 24))
-        icon.image = NSImage(systemSymbolName: "sun.max.fill", accessibilityDescription: nil)
-        icon.contentTintColor = .white
-        let track = NSView(frame: NSRect(x: 52, y: 38, width: barW, height: 6))
-        track.wantsLayer = true; track.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.25).cgColor; track.layer?.cornerRadius = 3
+        icon.image = NSImage(systemSymbolName: "sun.max.fill", accessibilityDescription: "Brightness")
+        icon.contentTintColor = .labelColor
+        track.frame = NSRect(x: 52, y: 38, width: barW, height: 6)
+        track.wantsLayer = true; track.layer?.cornerRadius = 3
         fill.frame = NSRect(x: 52, y: 38, width: 0, height: 6)
-        fill.wantsLayer = true; fill.layer?.backgroundColor = NSColor.white.cgColor; fill.layer?.cornerRadius = 3
+        fill.wantsLayer = true; fill.layer?.cornerRadius = 3
         label.frame = NSRect(x: 52, y: 14, width: barW, height: 16)
-        label.font = .monospacedDigitSystemFont(ofSize: 11, weight: .medium); label.textColor = .white
-        for v in [icon, track, fill, label] { fx.addSubview(v) }
-        panel.contentView = fx
+        label.font = .monospacedDigitSystemFont(ofSize: 11, weight: .medium); label.textColor = .labelColor
+        for v in [icon, track, fill, label] { content.addSubview(v) }
+        if #available(macOS 26.0, *) {
+            // Liquid Glass: system material that adapts to what is behind it (light or dark).
+            let glass = NSGlassEffectView(frame: bounds)
+            glass.cornerRadius = 20
+            glass.contentView = content
+            panel.contentView = glass
+        } else {
+            let fx = NSVisualEffectView(frame: bounds)
+            fx.material = .hudWindow; fx.state = .active; fx.wantsLayer = true
+            fx.layer?.cornerRadius = 16; fx.layer?.masksToBounds = true
+            fx.addSubview(content)
+            panel.contentView = fx
+        }
+    }
+    /// Bar colours follow light/dark glass instead of being fixed white.
+    private func updateBarColors() {
+        panel.effectiveAppearance.performAsCurrentDrawingAppearance {
+            track.layer?.backgroundColor = NSColor.labelColor.withAlphaComponent(0.25).cgColor
+            fill.layer?.backgroundColor = NSColor.labelColor.cgColor
+        }
     }
     func show(level: Double, nits: Double, on screen: NSScreen?) {
+        updateBarColors()
         fill.frame.size.width = barW * CGFloat(level)
         label.stringValue = "≈ \(Engine.nitsText(nits)) nits"
         if let f = (screen ?? NSScreen.main)?.frame {
