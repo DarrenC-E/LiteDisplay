@@ -13,7 +13,7 @@ Apple Silicon MacBook Pro 14"/16" (XDR display), macOS 14+, Swift toolchain (Xco
 Built-in display only for now.
 
 ## Download
-Grab **LiteDisplay-0.1-arm64.zip** from the [latest release](../../releases/latest), unzip, and move LiteDisplay.app to Applications.
+Grab **LiteDisplay-0.2-arm64.zip** from the [latest release](../../releases/latest), unzip, and move LiteDisplay.app to Applications.
 It is not notarized (no paid Apple developer account), so macOS blocks the first launch. On macOS 15 (Sequoia) and later, right-click → Open no longer works for this.
 Instead: try to open the app once, then go to **System Settings → Privacy & Security**, scroll to **Security**, click **Open Anyway** (it appears for about an hour after the blocked launch) and authenticate.
 Or run `xattr -cr /Applications/LiteDisplay.app` once before opening it. Then allow Accessibility (menu → "Enable brightness keys…") for the brightness keys.
